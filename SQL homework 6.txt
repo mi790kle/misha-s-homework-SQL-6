@@ -1,0 +1,65 @@
+flights
+
+SELECT f.flight_no, pv.flight_no AS prev_flight_no
+FROM flights f
+LEFT JOIN flights pv ON f.prev_flight_id = pv.id;
+
+
+SELECT f.flight_no, pv.flight_no AS prev_flight_no
+FROM flights f
+LEFT JOIN flights pv ON f.prev_flight_id = pv.id
+WHERE prev_flight_no = 'TK101';
+
+
+
+SELECT f.flight_no, 
+count(next_f.id) AS onward_connections
+FROM flights f
+JOIN flights next_f ON f.id = next_f.prev_flight_id
+GROUP BY f.flight_no
+ORDER BY onward_connections DESC;
+
+
+SELECT f.flight_no
+FROM flights f
+JOIN flights pv ON f.prev_flight_id = pv.id
+WHERE pv.destination != f.origin;
+
+
+
+ORDERS, PRODUCTS, CUSTOMERS
+
+
+SELECT o.id AS order_id, c.name AS customer_name, p.product_name AS product
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN products p ON o.product_id = p.id;
+
+SELECT c.name AS customer_name,
+	p.product_name AS product,
+	p.price AS one_unit_price,
+	(p.price * o.quantity) AS total_price
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN products p ON o.product_id = p.id;
+
+SELECT c.name, o.*
+FROM orders o
+RIGHT JOIN customers c ON o.customer_id = c.id;
+
+SELECT p.product_name, 
+count(o.product_id)
+FROM orders o
+RIGHT JOIN products p ON o.product_id = p.id
+GROUP BY p.product_name;
+
+
+SELECT c.name AS customer_name,
+	sum(p.price * o.quantity) AS total_spends
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN products p ON o.product_id = p.id
+GROUP BY customer_name
+ORDER BY total_spends DESC
+LIMIT 1;
+
